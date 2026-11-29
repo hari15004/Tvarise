@@ -21,7 +21,7 @@ cards.forEach(card => {
   }
 
   function sparks() {
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < (innerWidth <= 768 ? 4 : 10); i++) {
       const s = document.createElement('span')
       s.className = 'spark'
       s.style.left = 10 + Math.random() * 80 + '%'

@@ -31,6 +31,20 @@ addEventListener('mousemove', e => {
   my((e.clientY / innerHeight - 0.5) * -20)
 })
 
+// touch + gyro parallax (phone only)
+if (matchMedia('(pointer:coarse)').matches) {
+  addEventListener('deviceorientation', e => {
+    if (e.gamma == null) return
+    mx(Math.max(-30, Math.min(30, e.gamma)) / 30 * -15)
+    my(Math.max(-30, Math.min(30, (e.beta || 0) - 45)) / 30 * -10)
+  })
+  addEventListener('touchmove', e => {
+    const t = e.touches[0]
+    mx((t.clientX / innerWidth - 0.5) * -30)
+    my((t.clientY / innerHeight - 0.5) * -20)
+  }, { passive: true })
+}
+
 // smoke / dust
 const sm = document.getElementById('smoke')
 const sc = sm.getContext('2d')
@@ -41,7 +55,7 @@ function smokeLoop() {
   sc.clearRect(0, 0, sm.width, sm.height)
   sc.globalCompositeOperation = 'lighter'
   // low mist over water
-  if (Math.random() < 0.06 && P.length < 22)
+  if (Math.random() < 0.06 && P.length < (innerWidth <= 768 ? 8 : 22))
     P.push({ x: -150, y: sm.height * (0.66 + Math.random() * 0.12), r: 120 + Math.random() * 120, vx: 0.25 + Math.random() * 0.3 })
   P = P.filter(p => p.x < sm.width + 200)
   P.forEach(p => {
@@ -54,7 +68,7 @@ function smokeLoop() {
     sc.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2)
   })
   // golden dust rising near the statue base
-  if (Math.random() < 0.3 && D.length < 70)
+  if (Math.random() < 0.3 && D.length < (innerWidth <= 768 ? 25 : 70))
     D.push({ x: sm.width * (0.5 + Math.random() * 0.35), y: sm.height * (0.62 + Math.random() * 0.1), r: 0.8 + Math.random() * 1.6, a: 0.8, vx: (Math.random() - 0.5) * 0.3, vy: -0.2 - Math.random() * 0.5 })
   D = D.filter(d => d.a > 0.02)
   D.forEach(d => {

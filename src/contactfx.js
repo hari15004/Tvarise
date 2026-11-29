@@ -10,7 +10,7 @@ if (orb && form) {
   const ctx = cv.getContext('2d')
   let S = 0, c = 0, R = 0
   function size() {
-    const d = Math.min(devicePixelRatio, 2)
+    const d = Math.min(devicePixelRatio, innerWidth <= 768 ? 1.5 : 2)
     S = orb.clientWidth; c = S / 2; R = S * 0.26
     cv.width = cv.height = S * d
     ctx.setTransform(d, 0, 0, d, 0, 0)
@@ -76,7 +76,7 @@ if (orb && form) {
     typing = true
     clearTimeout(timer)
     orb.style.setProperty('--rs', '0.35s') // rings tez
-    for (let i = 0; i < 6; i++) bolt(S * 0.5, true)
+    for (let i = 0; i < (innerWidth <= 768 ? 3 : 6); i++) bolt(S * 0.5, true)
 
     const core = orb.querySelector('.orb').getBoundingClientRect()
     const ox = core.left + core.width / 2, oy = core.top + core.height / 2, d = core.width

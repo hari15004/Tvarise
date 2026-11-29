@@ -23,7 +23,7 @@ hero.appendChild(flash)
 
 let W = 0, H = 0
 function size() {
-  const dpr = Math.min(devicePixelRatio, 2)
+  const dpr = Math.min(devicePixelRatio, innerWidth <= 768 ? 1.5 : 2)
   W = hero.clientWidth; H = hero.clientHeight
   cv.width = W * dpr; cv.height = H * dpr
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -31,7 +31,7 @@ function size() {
 size(); addEventListener('resize', size)
 
 // baadal ke gole
-const puffs = Array.from({ length: 16 }, () => ({
+const puffs = Array.from({ length: innerWidth <= 768 ? 8 : 16 }, () => ({
   x: Math.random(), y: 0.55 + Math.random() * 0.5,
   r: 0.18 + Math.random() * 0.22, sp: 0.02 + Math.random() * 0.04, ph: Math.random() * 6.28,
   c: Math.random() > 0.5 ? '70,50,110' : '28,20,48'
@@ -115,7 +115,7 @@ function doGlitch() {
     tl.call(() => {
       const dx = (Math.random() - 0.5) * 18
       hero.style.transform = `translate(${dx}px, ${(Math.random() - 0.5) * 6}px) skewX(${(Math.random() - 0.5) * 3}deg)`
-      hero.style.filter =
+      if (innerWidth > 768) hero.style.filter =
         `drop-shadow(${dx * 0.6}px 0 0 rgba(255,0,80,.7)) drop-shadow(${-dx * 0.6}px 0 0 rgba(0,220,255,.7)) hue-rotate(${(Math.random() - 0.5) * 40}deg)`
     }, null, i * 0.05)
   }
