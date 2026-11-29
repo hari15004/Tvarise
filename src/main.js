@@ -1,5 +1,6 @@
 import './contactfx.js'
 import './footerfx.js'
+import './menufx.js'
 import './servicesfx.js'
 import './scrollfx.js'
 import './style.css'
