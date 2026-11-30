@@ -1,5 +1,6 @@
 import './contactfx.js'
 import './footerfx.js'
+import './svclink.js'
 import './menufx.js'
 import './navfx.js'
 import './soundfx.js'

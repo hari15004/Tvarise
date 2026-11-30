@@ -312,3 +312,67 @@ nav b{font-size:20px}
 nav a{font-size:13px}
 nav .nav-cta{padding:7px 18px}
 @media (max-width:768px){nav{padding:8px 16px}nav .nav-logo img{width:26px}}
+
+/* ===== SERVICE PAGE ===== */
+.sv-page{background:#05030a;color:#fff;font-family:'Inter',sans-serif;min-height:100vh}
+.sv-page main{background:radial-gradient(ellipse at 80% 0%,rgba(168,85,247,.22),transparent 55%)}
+.sv-hero{width:min(1100px,84vw);margin:0 auto;padding:140px 0 60px}
+.sv-back{display:inline-block;color:#e6b34a;text-decoration:none;font-size:13px;margin-bottom:28px;transition:text-shadow .3s}
+.sv-back:hover{text-shadow:0 0 12px rgba(230,179,74,.9)}
+.sv-hero h1{font-family:'Playfair Display',serif;font-size:clamp(44px,8vw,88px);line-height:1.05;margin:10px 0 8px;font-weight:800;background:linear-gradient(90deg,#fff,#e6b34a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sv-tag{font-family:'Playfair Display',serif;font-size:clamp(18px,3vw,26px);color:#a855f7;margin:0 0 18px}
+.sv-hero .intro{max-width:620px;font-size:16px;line-height:1.7;color:rgba(255,255,255,.75);margin:0 0 28px}
+.sv-cta{display:inline-block;padding:12px 30px;border:1px solid #e6b34a;border-radius:999px;color:#fff;text-decoration:none;font-size:13px;letter-spacing:.1em;text-transform:uppercase;transition:box-shadow .3s,background .3s}
+.sv-cta:hover{background:rgba(230,179,74,.12);box-shadow:0 0 22px rgba(230,179,74,.6)}
+.sv-body{display:grid;grid-template-columns:1fr 1fr;gap:22px;width:min(1100px,84vw);margin:0 auto;padding-bottom:60px}
+.sv-card{border:1px solid rgba(230,179,74,.3);border-radius:18px;padding:26px;background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(168,85,247,.08))}
+.sv-card h2{font-family:'Playfair Display',serif;font-size:22px;color:#e6b34a;margin:0 0 14px;font-weight:600}
+.sv-card ul,.sv-card ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.sv-card li{position:relative;padding:10px 0 10px 30px;font-size:15px;color:rgba(255,255,255,.85);border-bottom:1px solid rgba(255,255,255,.07)}
+.sv-card ul li::before{content:"";position:absolute;left:4px;top:19px;width:8px;height:8px;border-radius:50%;background:#e6b34a;box-shadow:0 0 10px #e6b34a}
+.sv-card ol li{counter-increment:s}
+.sv-card ol li::before{content:counter(s);position:absolute;left:0;top:9px;width:20px;height:20px;border-radius:50%;border:1px solid #e6b34a;color:#e6b34a;font-size:11px;display:grid;place-items:center}
+.sv-more{width:min(1100px,84vw);margin:0 auto;padding-bottom:80px}
+#sv-others{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px}
+#sv-others a{display:flex;flex-direction:column;gap:4px;padding:18px;border:1px solid rgba(230,179,74,.25);border-radius:14px;color:#fff;text-decoration:none;background:rgba(255,255,255,.03);transition:transform .3s,box-shadow .3s,border-color .3s}
+#sv-others a:hover{transform:translateY(-6px);border-color:#e6b34a;box-shadow:0 10px 26px rgba(168,85,247,.45)}
+#sv-others small{color:#9d8fb5}
+@media (max-width:768px){.sv-hero{padding:100px 0 40px}.sv-body{grid-template-columns:1fr;padding-bottom:40px}#sv-others{grid-template-columns:1fr}}
+
+/* ===== SERVICE PAGE: tighter spacing + CTA band ===== */
+.sv-hero{padding:104px 0 30px}
+.sv-back{margin-bottom:16px}
+.sv-hero .eyebrow{margin:0}
+.sv-hero h1{margin:6px 0 4px}
+.sv-tag{margin:0 0 14px}
+.sv-hero .intro{margin:0 0 22px;padding:0;max-width:600px;text-align:left}
+.sv-body{gap:18px;padding-bottom:34px}
+.sv-card{padding:22px}
+.sv-card h2{margin:0 0 8px}
+.sv-card li{padding-top:8px;padding-bottom:8px}
+.sv-card ul li::before{top:16px}
+.sv-card ol li::before{top:7px}
+.sv-more{padding-bottom:34px}
+.sv-more .eyebrow{margin:0}
+#sv-others{margin-top:10px}
+#sv-others a::after{content:"View \2192";color:#e6b34a;font-size:12px;margin-top:6px;letter-spacing:.05em}
+.sv-band{width:min(1100px,84vw);margin:0 auto 50px;padding:34px 24px;text-align:center;border:1px solid rgba(230,179,74,.35);border-radius:20px;background:radial-gradient(ellipse at 50% 0%,rgba(168,85,247,.28),rgba(255,255,255,.03) 70%)}
+.sv-band h2{font-family:'Playfair Display',serif;font-size:clamp(24px,4vw,34px);margin:0 0 6px;font-weight:600}
+.sv-band p{margin:0 0 18px;color:rgba(255,255,255,.7);font-size:15px}
+@media (max-width:768px){.sv-hero{padding:84px 0 22px}.sv-body{padding-bottom:26px}.sv-more{padding-bottom:26px}.sv-band{margin-bottom:34px;padding:26px 18px}}
+
+/* ===== SERVICE PAGE: override section defaults ===== */
+#top .sv-hero{padding:104px 0 18px;min-height:0}
+#top .sv-body{padding:0 0 28px;min-height:0}
+#top .sv-more{padding:0 0 28px;min-height:0}
+#top .sv-band{padding:28px 22px;min-height:0;margin-bottom:40px}
+@media (max-width:768px){#top .sv-hero{padding:84px 0 14px}#top .sv-body,#top .sv-more{padding:0 0 22px}#top .sv-band{padding:24px 16px;margin-bottom:28px}}
+
+/* ===== SERVICE PAGE: breathing room ===== */
+#top .sv-body{padding-bottom:44px}
+#top .sv-more{padding-bottom:52px}
+#top .sv-more .eyebrow{margin-bottom:6px}
+#top #sv-others{margin-top:14px}
+@media (max-width:768px){#top .sv-body{padding-bottom:34px}#top .sv-more{padding-bottom:40px}}
+
+#sndp{display:none!important}

@@ -1,6 +1,6 @@
 const loader = document.getElementById('loader')
 
-if (loader) {
+if (loader && sessionStorage.getItem('tvl')) { loader.remove() } else if (loader) {
   const stop = (e) => { e.preventDefault(); e.stopImmediatePropagation() }
   const keys = (e) => { if ([' ', 'PageDown', 'PageUp', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(e.key)) stop(e) }
   const evs = ['wheel', 'touchmove']
@@ -103,15 +103,15 @@ if (loader) {
     }, 70)
     shake(320)
   }
-  const finish = () => {
-    setTimeout(() => bolt(W * 0.38), 300)
-    setTimeout(hit, 450)
-    setTimeout(() => bolt(W * 0.64), 700)
-    setTimeout(hit, 850)
-    setTimeout(() => { bolt(W * 0.5); bolt(W * 0.3) }, 1000)
-    setTimeout(() => { hit(); fl.style.transition = 'none'; fl.style.opacity = 1; loader.classList.add('done'); unlock() }, 1150)
-    setTimeout(() => { fl.style.transition = 'opacity .5s'; fl.style.opacity = 0 }, 1200)
-    setTimeout(() => loader.remove(), 2000)
+  const finish = () => { sessionStorage.setItem('tvl', '1')
+    setTimeout(() => bolt(W * 0.38), 150)
+    setTimeout(hit, 270)
+    setTimeout(() => bolt(W * 0.64), 420)
+    setTimeout(hit, 540)
+    setTimeout(() => { bolt(W * 0.5); bolt(W * 0.3) }, 650)
+    setTimeout(() => { hit(); fl.style.transition = 'none'; fl.style.opacity = 1; loader.classList.add('done'); unlock() }, 780)
+    setTimeout(() => { fl.style.transition = 'opacity .5s'; fl.style.opacity = 0 }, 820)
+    setTimeout(() => loader.remove(), 1400)
   }
 
   let p = 0, loaded = document.readyState === 'complete', started = false
@@ -119,8 +119,8 @@ if (loader) {
   addEventListener('load', () => { loaded = true })
   setTimeout(() => { loaded = true }, 6000)
   const tick = (now) => {
-    const goal = loaded && now - t0 > 1500 ? 100 : 88
-    p += (goal - p) * 0.05
+    const goal = loaded && now - t0 > 700 ? 100 : 88
+    p += (goal - p) * 0.1
     if (goal === 100 && p > 99.4) p = 100
     line.style.setProperty('--p', p.toFixed(1))
     pc.textContent = Math.round(p) + '%'
