@@ -11,6 +11,8 @@ export default defineConfig({
       input: {
         main: 'index.html',
         service: 'service.html',
+        work: 'work.html',
+        team: 'team.html',
       },
     },
   },
