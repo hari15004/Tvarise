@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex,nofollow" />
+<title>Visionary Content Admin - Tvarise</title>
+</head>
+<body class="sv-page">
+<main id="admin-app" class="admin-shell">
+  <a class="sv-back" href="index.html#team">&larr; Back to Tvarise</a>
+  <p class="eyebrow">OWNER ACCESS</p>
+  <h1>Visionary Content</h1>
+  <p class="intro">Only allowlisted accounts can update public profiles.</p>
+  <p id="admin-status" role="status" aria-live="polite"></p>
+
+  <form id="login-form">
+    <label for="admin-email">Owner email</label>
+    <input id="admin-email" name="email" type="email" autocomplete="email" required maxlength="254" />
+    <button id="send-code-button" type="submit">Send email code</button>
+  </form>
+
+  <section id="otp-panel" class="admin-panel" hidden>
+    <h2>Check your email</h2>
+    <p>Enter the one-time code sent to your email.</p>
+    <form id="otp-form">
+      <label for="email-code">Email verification code</label>
+      <input id="email-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required />
+      <button type="submit">Verify code</button>
+      <button id="resend-code" type="button" class="admin-secondary" disabled>Resend code in 60s</button>
+      <button id="change-email" type="button" class="admin-secondary">Use another email</button>
+    </form>
+  </section>
+
+  <section id="profile-editor" class="admin-panel" hidden>
+    <div class="admin-editor-head">
+      <div>
+        <p class="eyebrow">PROFILE CONTENT</p>
+        <h2>Edit profile</h2>
+      </div>
+      <button id="sign-out" type="button" class="admin-secondary">Sign out</button>
+    </div>
+    <form id="profile-form">
+      <fieldset class="admin-fieldset">
+        <legend>Choose visionary</legend>
+        <div id="profile-picker-field">
+          <label for="profile-select">Profile to edit</label>
+          <select id="profile-select" name="profile" required></select>
+        </div>
+      </fieldset>
+
+      <fieldset class="admin-fieldset">
+        <legend>Basic information</legend>
+        <div class="admin-grid">
+          <div id="profile-slug-field" class="admin-field admin-field-full" hidden>
+            <label for="profile-slug">Profile URL ID</label>
+            <input id="profile-slug" name="slug" maxlength="63" pattern="[a-z0-9][a-z0-9-]{0,62}" disabled />
+            <small class="admin-help">Lowercase letters, numbers, and hyphens; used in the profile link.</small>
+          </div>
+          <div class="admin-field">
+            <label for="profile-name">Name</label>
+            <input id="profile-name" name="name" maxlength="80" required />
+          </div>
+          <div class="admin-field">
+            <label for="profile-role">Role</label>
+            <input id="profile-role" name="role" maxlength="80" />
+          </div>
+          <div class="admin-field admin-field-full">
+            <label for="profile-bio">Biography</label>
+            <textarea id="profile-bio" name="bio" maxlength="2000" rows="5"></textarea>
+            <small class="admin-help">Up to 2,000 characters.</small>
+          </div>
+          <div class="admin-field admin-field-full">
+            <label for="profile-quote">Quote</label>
+            <textarea id="profile-quote" name="quote" maxlength="500" rows="3"></textarea>
+            <small class="admin-help">Up to 500 characters.</small>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="admin-fieldset">
+        <legend>Skills and technologies</legend>
+        <div class="admin-grid">
+          <div class="admin-field">
+            <label for="profile-skills">Skills</label>
+            <textarea id="profile-skills" name="skills" maxlength="1600" rows="6"></textarea>
+            <small class="admin-help">One skill per line; up to 20.</small>
+          </div>
+          <div class="admin-field">
+            <label for="profile-learned">Technologies learned</label>
+            <textarea id="profile-learned" name="learned" maxlength="1600" rows="6"></textarea>
+            <small class="admin-help">One technology per line; up to 20.</small>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="admin-fieldset">
+        <legend>Stats and projects</legend>
+        <div class="admin-grid">
+          <div class="admin-field">
+            <label for="profile-stats">Stats</label>
+            <textarea id="profile-stats" name="stats" maxlength="1200" rows="5"></textarea>
+            <small class="admin-help">One per line, format: <code>10 | + | Projects</code></small>
+          </div>
+          <div class="admin-field">
+            <label for="profile-projects">Projects</label>
+            <textarea id="profile-projects" name="projects" maxlength="500" rows="5"></textarea>
+            <small class="admin-help">One slug per line: roomslider, tvarise, spreeda.</small>
+          </div>
+          <div class="admin-field admin-field-full">
+            <label for="profile-project-links">External project links</label>
+            <textarea id="profile-project-links" name="project-links" maxlength="3000" rows="5"></textarea>
+            <small class="admin-help">One per line: project title | https://example.com</small>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="admin-fieldset">
+        <legend>Social links</legend>
+        <div class="admin-grid admin-social-grid">
+          <div class="admin-field">
+            <label for="profile-instagram">Instagram URL</label>
+            <input id="profile-instagram" name="instagram" type="url" maxlength="2048" placeholder="https://instagram.com/..." />
+          </div>
+          <div class="admin-field">
+            <label for="profile-github">GitHub URL</label>
+            <input id="profile-github" name="github" type="url" maxlength="2048" placeholder="https://github.com/..." />
+          </div>
+          <div class="admin-field">
+            <label for="profile-x">X URL</label>
+            <input id="profile-x" name="x" type="url" maxlength="2048" placeholder="https://x.com/..." />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="admin-fieldset">
+        <legend>Profile photo</legend>
+        <label for="profile-photo">Choose a JPEG, PNG, or WebP image (max 5 MB)</label>
+        <input id="profile-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+        <img id="photo-preview" alt="Current profile photo preview" hidden />
+      </fieldset>
+
+      <div class="admin-actions">
+        <button id="save-profile" type="submit">Save changes</button>
+        <button id="discard-profile" type="button" class="admin-secondary">Discard unsaved changes</button>
+        <button id="add-profile" type="button" class="admin-secondary">Add another visionary</button>
+        <button id="cancel-new-profile" type="button" class="admin-secondary" hidden>Cancel new profile</button>
+      </div>
+    </form>
+  </section>
+</main>
+<script type="module" src="/src/admin.js"></script>
+</body>
+</html>
