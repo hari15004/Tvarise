@@ -44,6 +44,15 @@ function renderSocialLinks(container, social = {}) {
     link.append(staticSvg(ICONS[key]))
     container.append(link)
   }
+  const portfolio = safeExternalUrl(social.portfolio)
+  if (portfolio) {
+    const link = document.createElement('a')
+    link.href = portfolio
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    link.textContent = 'Personal portfolio'
+    container.append(link)
+  }
 }
 
 function renderSkills(list, profile) {

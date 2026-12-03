@@ -5,6 +5,10 @@ if (link) {
   const phone = window.innerWidth <= 768
   link.addEventListener('click', (e) => {
     e.preventDefault()
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      window.scrollTo({ top: 0, behavior: 'auto' })
+      return
+    }
     if (document.getElementById('lift-fx')) return
 
     const ov = document.createElement('div')

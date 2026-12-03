@@ -2,6 +2,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 gsap.registerPlugin(ScrollTrigger)
 
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 const hero = document.getElementById('hero')
 
 // ---------- toofan canvas: baadal + zigzag bijli ----------
@@ -133,3 +134,4 @@ ScrollTrigger.create({
     })
   }
 })
+}

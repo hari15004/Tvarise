@@ -1,0 +1,5 @@
+-- This is intentionally a non-executable template; copy it and replace the UUID after
+-- creating the owner account in the development Supabase project.
+-- Add only the trusted owner's auth.users.id; never run this against production.
+-- insert into public.visionary_admins (user_id)
+-- values ('00000000-0000-0000-0000-000000000000'::uuid);

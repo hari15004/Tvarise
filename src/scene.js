@@ -9,8 +9,14 @@ const canvas = document.getElementById('scene')
 const hero = document.getElementById('hero')
 const bg = document.getElementById('bg')
 
-const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true })
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+let renderer
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true })
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+} catch (error) {
+  canvas.hidden = true
+  console.warn('Decorative WebGL scene is unavailable.', error)
+}
 const scene = new THREE.Scene()
 const camera = new THREE.PerspectiveCamera(30, 1, 1, 5000)
 camera.position.z = 1000
@@ -142,7 +148,7 @@ let bgPx = 0.5
 let isMobile = false
 function layout() {
   const W = hero.clientWidth, H = hero.clientHeight
-  renderer.setSize(W, H, false)
+  renderer?.setSize(W, H, false)
   camera.aspect = W / H
   camera.fov = (2 * Math.atan(H / 2 / 1000) * 180) / Math.PI
   camera.updateProjectionMatrix()
@@ -164,6 +170,7 @@ let visible = true
 new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(hero)
 const clock = new THREE.Clock()
 function loop() {
+  if (!renderer) return
   requestAnimationFrame(loop)
   if (!visible) return
   const t = clock.getElapsedTime()
@@ -195,4 +202,4 @@ function loop() {
   })
   renderer.render(scene, camera)
 }
-loop()
+if (renderer) loop()

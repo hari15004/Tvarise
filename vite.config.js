@@ -13,6 +13,7 @@ export default defineConfig({
         service: 'service.html',
         work: 'work.html',
         team: 'team.html',
+        admin: 'admin.html',
       },
     },
   },

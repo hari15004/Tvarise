@@ -83,8 +83,9 @@
         <div class="admin-grid">
           <div class="admin-field">
             <label for="profile-skills">Skills</label>
-            <textarea id="profile-skills" name="skills" maxlength="1600" rows="6"></textarea>
-            <small class="admin-help">One skill per line; up to 20.</small>
+            <div id="skills-list" class="skills-list"></div>
+            <button id="add-skill" type="button" class="admin-secondary">+ Add skill</button>
+            <small class="admin-help">Enter a skill name and choose its grade from 0 to 100.</small>
           </div>
           <div class="admin-field">
             <label for="profile-learned">Technologies learned</label>
@@ -109,8 +110,9 @@
           </div>
           <div class="admin-field admin-field-full">
             <label for="profile-project-links">External project links</label>
-            <textarea id="profile-project-links" name="project-links" maxlength="3000" rows="5"></textarea>
-            <small class="admin-help">One per line: project title | https://example.com</small>
+            <div id="project-links-list" class="project-links-list"></div>
+            <button id="add-project-link" type="button" class="admin-secondary">+ Add project</button>
+            <small class="admin-help">Enter a project name and its HTTPS URL.</small>
           </div>
         </div>
       </fieldset>
@@ -130,6 +132,11 @@
             <label for="profile-x">X URL</label>
             <input id="profile-x" name="x" type="url" maxlength="2048" placeholder="https://x.com/..." />
           </div>
+          <div class="admin-field admin-field-full">
+            <label for="profile-portfolio">Personal portfolio URL</label>
+            <input id="profile-portfolio" name="portfolio" type="url" maxlength="2048" placeholder="https://yourportfolio.com" />
+            <small class="admin-help">Full HTTPS link to the person's personal website or portfolio.</small>
+          </div>
         </div>
       </fieldset>
 
@@ -147,6 +154,59 @@
         <button id="cancel-new-profile" type="button" class="admin-secondary" hidden>Cancel new profile</button>
       </div>
     </form>
+  </section>
+
+  <section id="cms-editor" class="admin-panel" hidden>
+    <div class="admin-editor-head">
+      <div>
+        <p class="eyebrow">WEBSITE CONTENT</p>
+        <h2>Edit website</h2>
+      </div>
+    </div>
+    <div class="cms-grid">
+      <div class="admin-field">
+        <label for="cms-section">Section</label>
+        <select id="cms-section">
+          <option value="hero">Hero</option>
+          <option value="services">Services / What We Do</option>
+          <option value="work">Our Work</option>
+          <option value="about">About</option>
+          <option value="team">The Visionaries</option>
+          <option value="contact">Contact</option>
+          <option value="footer">Footer</option>
+        </select>
+      </div>
+      <div class="admin-field">
+        <label for="cms-eyebrow">Small heading</label>
+        <input id="cms-eyebrow" maxlength="100" />
+      </div>
+      <div class="admin-field">
+        <label for="cms-title">Title / heading</label>
+        <input id="cms-title" maxlength="300" />
+      </div>
+      <div class="admin-field admin-field-full">
+        <label for="cms-description">Description</label>
+        <textarea id="cms-description" maxlength="4000" rows="5"></textarea>
+      </div>
+      <div class="admin-field">
+        <label for="cms-cta-text">Button text</label>
+        <input id="cms-cta-text" maxlength="100" />
+      </div>
+      <div class="admin-field">
+        <label for="cms-cta-url">Button link</label>
+        <input id="cms-cta-url" type="url" maxlength="2048" placeholder="https://... or #section" />
+      </div>
+      <div class="admin-field admin-field-full">
+        <label>Cards / items</label>
+        <div id="cms-items-list" class="cms-items-list"></div>
+        <button id="cms-add-item" type="button" class="admin-secondary">+ Add card / item</button>
+        <small class="admin-help">Add a title, short label and link. No JSON needed.</small>
+      </div>
+    </div>
+    <div class="admin-actions">
+      <button id="cms-save" type="button">Save website section</button>
+      <button id="cms-reset" type="button" class="admin-secondary">Reset unsaved section</button>
+    </div>
   </section>
 </main>
 <script type="module" src="/src/admin.js"></script>

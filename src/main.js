@@ -8,36 +8,52 @@ import './headfx.js'
 import './loaderfx.js'
 import './servicesfx.js'
 import './scrollfx.js'
+import './team-list.js'
 import './style.css'
-import './scene.js'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
+import { applySiteContent, getSiteContent } from './site-content.js'
 gsap.registerPlugin(ScrollTrigger)
 
-// smooth scroll
-const lenis = new Lenis()
-lenis.on('scroll', ScrollTrigger.update)
-gsap.ticker.add(t => lenis.raf(t * 1000))
-gsap.ticker.lagSmoothing(0)
+getSiteContent()
+  .then(applySiteContent)
+  .catch((error) => console.error(error.message))
 
-// intro + reveal on scroll
-gsap.from('.hero-text > *', { y: 60, opacity: 0, stagger: 0.2, duration: 1.2, ease: 'power3.out' })
-gsap.utils.toArray('.reveal').forEach(el =>
-  gsap.from(el, { y: 80, opacity: 0, duration: 1, scrollTrigger: { trigger: el, start: 'top 88%' } })
-)
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+if (!reduceMotion && document.getElementById('scene')) {
+  import('./scene.js').catch((error) => {
+    console.error('Decorative scene failed to load.', error)
+  })
+}
+
+// smooth scroll
+if (!reduceMotion) {
+  const lenis = new Lenis()
+  lenis.on('scroll', ScrollTrigger.update)
+  gsap.ticker.add(t => lenis.raf(t * 1000))
+  gsap.ticker.lagSmoothing(0)
+
+  gsap.from('.hero-text > *', { y: 60, opacity: 0, stagger: 0.2, duration: 1.2, ease: 'power3.out' })
+  gsap.utils.toArray('.reveal').forEach(el =>
+    gsap.from(el, { y: 80, opacity: 0, duration: 1, scrollTrigger: { trigger: el, start: 'top 88%' } })
+  )
+}
 
 // mouse parallax (3D depth feel)
 const bg = document.getElementById('bg')
 const mx = gsap.quickTo(bg, 'x', { duration: 1 })
 const my = gsap.quickTo(bg, 'y', { duration: 1 })
-addEventListener('mousemove', e => {
-  mx((e.clientX / innerWidth - 0.5) * -30)
-  my((e.clientY / innerHeight - 0.5) * -20)
-})
+if (!reduceMotion) {
+  addEventListener('mousemove', e => {
+    mx((e.clientX / innerWidth - 0.5) * -30)
+    my((e.clientY / innerHeight - 0.5) * -20)
+  })
+}
 
 // touch + gyro parallax (phone only)
-if (matchMedia('(pointer:coarse)').matches) {
+if (!reduceMotion && matchMedia('(pointer:coarse)').matches) {
   addEventListener('deviceorientation', e => {
     if (e.gamma == null) return
     mx(Math.max(-30, Math.min(30, e.gamma)) / 30 * -15)
@@ -84,7 +100,7 @@ function smokeLoop() {
   sc.globalCompositeOperation = 'source-over'
   requestAnimationFrame(smokeLoop)
 }
-smokeLoop()
+if (!reduceMotion) smokeLoop()
 
 // lightning
 const bolt = document.getElementById('bolt')
@@ -113,13 +129,4 @@ function strike() {
     .set(bolt, { opacity: 1 }, 0).to(bolt, { opacity: 0, duration: 0.35 }, 0.1)
   setTimeout(strike, 2500 + Math.random() * 4500)
 }
-setTimeout(strike, 1500)
-
-// contact form -> WhatsApp
-const WA_NUMBER = '91XXXXXXXXXX' // yahan apna number daalna
-document.getElementById('cform').addEventListener('submit', e => {
-  e.preventDefault()
-  const f = new FormData(e.target)
-  const text = `Hi Tvarise!\nName: ${f.get('name')}\nPhone: ${f.get('phone')}\nProject: ${f.get('msg')}`
-  window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`, '_blank')
-})
+if (!reduceMotion) setTimeout(strike, 1500)

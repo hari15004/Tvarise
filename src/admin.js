@@ -71,18 +71,17 @@ function setProfile(profile) {
   $('profile-role').value = profile.role || ''
   $('profile-bio').value = profile.bio || ''
   $('profile-quote').value = profile.quote || ''
-  $('profile-skills').value = (profile.skills || []).join('\n')
+  setSkillLevels(profile.skills || [], profile.levels || [])
   $('profile-learned').value = (profile.learned || []).join('\n')
   $('profile-stats').value = (profile.stats || [])
     .map(({ n, s = '', l = '' }) => `${n} | ${s} | ${l}`)
     .join('\n')
   $('profile-projects').value = (profile.projects || []).join('\n')
-  $('profile-project-links').value = (profile.projectLinks || [])
-    .map(({ title, url }) => `${title} | ${url}`)
-    .join('\n')
+  setProjectLinks(profile.projectLinks || [])
   $('profile-instagram').value = profile.social?.instagram || ''
   $('profile-github').value = profile.social?.github || ''
   $('profile-x').value = profile.social?.x || ''
+  $('profile-portfolio').value = profile.social?.portfolio || ''
   if (profile.photo) {
     photoPreview.src = profile.photo
     photoPreview.hidden = false
@@ -122,6 +121,140 @@ function readLines(id) {
   return $(id).value.split('\n').map((line) => line.trim()).filter(Boolean)
 }
 
+function setSkillLevels(skills, levels) {
+  const list = $('skills-list')
+  list.replaceChildren()
+  const entries = Array.isArray(skills) ? skills : []
+  if (!entries.length) {
+    addSkillRow('', 70)
+  } else {
+    entries.slice(0, 20).forEach((skill, index) => {
+      const savedLevel = Number(levels?.[index])
+      addSkillRow(String(skill), Number.isFinite(savedLevel) ? savedLevel : 70)
+    })
+  }
+  updateSkillButtons()
+}
+
+function addSkillRow(name = '', level = 70) {
+  const list = $('skills-list')
+  if (list.children.length >= 20) return
+
+  const row = document.createElement('div')
+  row.className = 'skill-row'
+
+  const nameInput = document.createElement('input')
+  nameInput.type = 'text'
+  nameInput.className = 'skill-name'
+  nameInput.maxLength = 80
+  nameInput.placeholder = 'Skill name'
+  nameInput.value = name
+  nameInput.setAttribute('aria-label', 'Skill name')
+
+  const levelInput = document.createElement('input')
+  levelInput.type = 'range'
+  levelInput.className = 'skill-level'
+  levelInput.min = '0'
+  levelInput.max = '100'
+  levelInput.step = '1'
+  levelInput.value = String(Math.max(0, Math.min(100, Number(level) || 0)))
+  levelInput.setAttribute('aria-label', `Skill grade for ${name || 'new skill'}`)
+
+  const levelOutput = document.createElement('output')
+  levelOutput.className = 'skill-level-output'
+  levelOutput.textContent = `${levelInput.value}%`
+  levelInput.addEventListener('input', () => {
+    levelOutput.textContent = `${levelInput.value}%`
+  })
+
+  const removeButton = document.createElement('button')
+  removeButton.type = 'button'
+  removeButton.className = 'admin-secondary skill-remove'
+  removeButton.textContent = 'Remove'
+
+  row.append(nameInput, levelInput, levelOutput, removeButton)
+  list.append(row)
+  updateSkillButtons()
+}
+
+function updateSkillButtons() {
+  const list = $('skills-list')
+  const rows = [...list.children]
+  $('add-skill').disabled = rows.length >= 20
+  rows.forEach((row) => {
+    const removeButton = row.querySelector('.skill-remove')
+    removeButton.disabled = rows.length === 1
+  })
+}
+
+function parseSkills() {
+  const rows = [...$('skills-list').querySelectorAll('.skill-row')]
+  const entries = rows.map((row) => ({
+    name: row.querySelector('.skill-name').value.trim(),
+    level: Math.max(0, Math.min(100, Number(row.querySelector('.skill-level').value))),
+  })).filter((entry) => entry.name)
+
+  if (entries.length > 20) throw new InputValidationError('A profile can have at most 20 skills.')
+  return {
+    skills: entries.map((entry) => entry.name),
+    levels: entries.map((entry) => entry.level),
+  }
+}
+
+function setProjectLinks(entries) {
+  const list = $('project-links-list')
+  list.replaceChildren()
+  const links = Array.isArray(entries) ? entries : []
+  for (const entry of links) {
+    addProjectLinkRow(entry.title || '', entry.url || '')
+  }
+  if (!links.length) addProjectLinkRow()
+  updateProjectLinkButtons()
+}
+
+function addProjectLinkRow(title = '', url = '') {
+  const list = $('project-links-list')
+  if (list.children.length >= 20) return
+
+  const row = document.createElement('div')
+  row.className = 'project-link-row'
+
+  const titleInput = document.createElement('input')
+  titleInput.type = 'text'
+  titleInput.className = 'project-link-title'
+  titleInput.maxLength = 100
+  titleInput.placeholder = 'Project name'
+  titleInput.value = title
+  titleInput.setAttribute('aria-label', 'Project name')
+
+  const urlInput = document.createElement('input')
+  urlInput.type = 'url'
+  urlInput.className = 'project-link-url'
+  urlInput.maxLength = 2048
+  urlInput.placeholder = 'https://example.com'
+  urlInput.value = url
+  urlInput.setAttribute('aria-label', 'Project URL')
+
+  const removeButton = document.createElement('button')
+  removeButton.type = 'button'
+  removeButton.className = 'admin-secondary project-link-remove'
+  removeButton.textContent = 'Remove'
+
+  row.append(titleInput, urlInput, removeButton)
+  list.append(row)
+  updateProjectLinkButtons()
+}
+
+function updateProjectLinkButtons() {
+  const list = $('project-links-list')
+  const rows = [...list.children]
+  $('add-project-link').disabled = rows.length >= 20
+  rows.forEach((row) => {
+    const removeButton = row.querySelector('.project-link-remove')
+    removeButton.disabled = rows.length === 1
+  })
+}
+
 function parseStats() {
   const lines = readLines('profile-stats')
   if (lines.length > 10) throw new InputValidationError('A profile can have at most 10 stats.')
@@ -142,26 +275,27 @@ function parseStats() {
 }
 
 function parseProjectLinks() {
-  const lines = readLines('profile-project-links')
-  if (lines.length > 20) throw new InputValidationError('A profile can have at most 20 external project links.')
+  const rows = [...$('project-links-list').querySelectorAll('.project-link-row')]
+  if (rows.length > 20) throw new InputValidationError('A profile can have at most 20 external project links.')
 
-  return lines.map((line) => {
-    const parts = line.split('|').map((part) => part.trim())
-    if (parts.length !== 2 || !parts[0] || parts[0].length > 100 || parts[1].length > 2048) {
-      throw new InputValidationError('Enter each external project as: title | https://example.com.')
+  return rows.map((row) => {
+    const title = row.querySelector('.project-link-title').value.trim()
+    const urlValue = row.querySelector('.project-link-url').value.trim()
+    if (!title && !urlValue) return null
+    if (!title || title.length > 100 || urlValue.length > 2048) {
+      throw new InputValidationError('Enter both a project name and HTTPS URL.')
     }
-
     let url
     try {
-      url = new URL(parts[1])
+      url = new URL(urlValue)
     } catch {
       throw new InputValidationError('Enter a valid HTTPS URL for each external project.')
     }
     if (url.protocol !== 'https:' || url.username || url.password) {
       throw new InputValidationError('External project links must use HTTPS and cannot include login credentials.')
     }
-    return { title: parts[0], url: url.href }
-  })
+    return { title, url: url.href }
+  }).filter(Boolean)
 }
 
 function readSocialUrl(id, allowedHosts) {
@@ -176,6 +310,21 @@ function readSocialUrl(id, allowedHosts) {
   }
   if (url.protocol !== 'https:' || !allowedHosts.includes(url.hostname.toLowerCase())) {
     throw new InputValidationError('Use an HTTPS URL from the matching social platform.')
+  }
+  return url.href
+}
+
+function readHttpsUrl(id) {
+  const value = $(id).value.trim()
+  if (!value) return ''
+  let url
+  try {
+    url = new URL(value)
+  } catch {
+    throw new InputValidationError('Enter a valid personal portfolio URL.')
+  }
+  if (url.protocol !== 'https:' || url.username || url.password) {
+    throw new InputValidationError('The personal portfolio link must use HTTPS and cannot include login credentials.')
   }
   return url.href
 }
@@ -229,6 +378,7 @@ async function authorizeAdmin(session) {
     loginForm.hidden = false
     otpPanel.hidden = true
     editor.hidden = true
+    cmsEditor.hidden = true
     setStatus('Could not verify owner access. Check the migration and project settings.')
     return
   }
@@ -246,6 +396,7 @@ async function authorizeAdmin(session) {
   loginForm.hidden = true
   otpPanel.hidden = true
   await loadProfiles()
+  cmsEditor.hidden = false
   activeUserId = session.user.id
 }
 
@@ -394,10 +545,7 @@ async function saveProfile(event) {
     return
   }
 
-  const skills = $('profile-skills').value
-    .split('\n')
-    .map((skill) => skill.trim())
-    .filter(Boolean)
+  const { skills, levels } = parseSkills()
   const learned = readLines('profile-learned')
   const projects = readLines('profile-projects')
 
@@ -444,11 +592,9 @@ async function saveProfile(event) {
         instagram: readSocialUrl('profile-instagram', ['instagram.com', 'www.instagram.com']),
         github: readSocialUrl('profile-github', ['github.com', 'www.github.com']),
         x: readSocialUrl('profile-x', ['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com']),
+        portfolio: readHttpsUrl('profile-portfolio'),
       },
-      levels: skills.map((_, index) => {
-        const level = Number(profile?.levels?.[index] ?? 70)
-        return Math.max(0, Math.min(100, Number.isFinite(level) ? level : 70))
-      }),
+      levels,
       updated_at: new Date().toISOString(),
     }
 
@@ -585,7 +731,146 @@ async function signOut() {
   loginForm.hidden = false
   otpPanel.hidden = true
   editor.hidden = true
+  cmsEditor.hidden = true
   setStatus('Signed out.')
+}
+
+const cmsEditor = $('cms-editor')
+
+function setCmsItems(items) {
+  const list = $('cms-items-list')
+  list.replaceChildren()
+  const entries = Array.isArray(items) ? items : []
+  entries.slice(0, 30).forEach((item) => addCmsItem({
+    title: item.title || '',
+    eyebrow: item.eyebrow || item.category || '',
+    description: item.description || '',
+    url: item.url || '',
+  }))
+  if (!entries.length) addCmsItem()
+  updateCmsItemButtons()
+}
+
+function addCmsItem(item = {}) {
+  const list = $('cms-items-list')
+  if (list.children.length >= 30) return
+  const row = document.createElement('div')
+  row.className = 'cms-item-row'
+
+  const fields = [
+    ['title', 'Card title', 'text', item.title || '', ''],
+    ['eyebrow', 'Small label', 'text', item.eyebrow || '', ''],
+    ['description', 'Description', 'textarea', item.description || '', 'cms-item-description'],
+    ['url', 'Card / project link', 'url', item.url || '', ''],
+  ]
+
+  for (const [key, labelText, type, value, extraClass] of fields) {
+    const field = document.createElement(type === 'textarea' ? 'textarea' : 'input')
+    field.className = `cms-item-${key}${extraClass ? ` ${extraClass}` : ''}`
+    if (type !== 'textarea') field.type = type
+    field.maxLength = key === 'description' ? 2000 : 300
+    field.placeholder = labelText
+    field.value = value
+    field.setAttribute('aria-label', labelText)
+    row.append(field)
+  }
+
+  const remove = document.createElement('button')
+  remove.type = 'button'
+  remove.className = 'admin-secondary cms-item-remove'
+  remove.textContent = 'Remove'
+  row.append(remove)
+  list.append(row)
+  updateCmsItemButtons()
+}
+
+function updateCmsItemButtons() {
+  const rows = [...$('cms-items-list').children]
+  $('cms-add-item').disabled = rows.length >= 30
+  rows.forEach((row) => {
+    row.querySelector('.cms-item-remove').disabled = rows.length === 1
+  })
+}
+
+function parseCmsItems() {
+  return [...$('cms-items-list').querySelectorAll('.cms-item-row')].map((row) => {
+    const url = row.querySelector('.cms-item-url').value.trim()
+    if (url) {
+      if (!url.startsWith('#') && !url.startsWith('/')) {
+        let parsed
+        try {
+          parsed = new URL(url)
+        } catch {
+          throw new InputValidationError('Each card link must use HTTPS or start with # or /.')
+        }
+        if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+          throw new InputValidationError('Each card link must use HTTPS.')
+        }
+      }
+    }
+    return {
+      title: row.querySelector('.cms-item-title').value.trim(),
+      eyebrow: row.querySelector('.cms-item-eyebrow').value.trim(),
+      description: row.querySelector('.cms-item-description').value.trim(),
+      url,
+    }
+  }).filter((item) => item.title || item.eyebrow || item.description || item.url)
+}
+
+async function loadCmsSection(sectionKey) {
+  const { data, error } = await supabase
+    .from('site_content')
+    .select('section_key,eyebrow,title,description,cta_text,cta_url,items')
+    .eq('section_key', sectionKey)
+    .maybeSingle()
+  if (error) throw error
+
+  $('cms-eyebrow').value = data?.eyebrow || ''
+  $('cms-title').value = data?.title || ''
+  $('cms-description').value = data?.description || ''
+  $('cms-cta-text').value = data?.cta_text || ''
+  $('cms-cta-url').value = data?.cta_url || ''
+  setCmsItems(data?.items || [])
+}
+
+async function saveCmsSection() {
+  try {
+    const sectionKey = $('cms-section').value
+    const ctaUrl = $('cms-cta-url').value.trim()
+    if (ctaUrl && !ctaUrl.startsWith('#') && !ctaUrl.startsWith('/')) {
+      let url
+      try {
+        url = new URL(ctaUrl)
+      } catch {
+        throw new InputValidationError('Use a valid HTTPS URL or a section link starting with #.')
+      }
+      if (url.protocol !== 'https:' || url.username || url.password) {
+        throw new InputValidationError('Website links must use HTTPS.')
+      }
+    }
+
+    const payload = {
+      section_key: sectionKey,
+      eyebrow: $('cms-eyebrow').value.trim(),
+      title: $('cms-title').value.trim(),
+      description: $('cms-description').value.trim(),
+      cta_text: $('cms-cta-text').value.trim(),
+      cta_url: ctaUrl,
+      items: parseCmsItems(),
+      updated_at: new Date().toISOString(),
+    }
+    const { error } = await supabase
+      .from('site_content')
+      .upsert(payload, { onConflict: 'section_key' })
+      .select('section_key')
+      .single()
+    if (error) throw error
+    setStatus(`${sectionKey} section saved.`)
+  } catch (error) {
+    setStatus(error instanceof SyntaxError
+      ? 'Cards/items is not valid JSON.'
+      : error?.message || 'Website section could not be saved.')
+  }
 }
 
 if (!supabase) {
@@ -616,10 +901,59 @@ if (!supabase) {
     setProfile(profiles[nextSlug])
     setStatus('Profile loaded.')
   })
+  $('cms-section').addEventListener('change', () => {
+    loadCmsSection($('cms-section').value).catch(() => {
+      setStatus('Could not load that website section.')
+    })
+  })
+  $('cms-save').addEventListener('click', saveCmsSection)
+  $('cms-reset').addEventListener('click', () => {
+    loadCmsSection($('cms-section').value).catch(() => {
+      setStatus('Could not reset that website section.')
+    })
+  })
+  $('cms-add-item').addEventListener('click', () => {
+    addCmsItem()
+  })
+  $('cms-items-list').addEventListener('click', (event) => {
+    const remove = event.target.closest('.cms-item-remove')
+    if (!remove) return
+    remove.closest('.cms-item-row').remove()
+    updateCmsItemButtons()
+  })
+  loadCmsSection('hero').catch(() => {
+    setStatus('Website CMS could not be loaded. Apply the CMS migration first.')
+  })
   $('discard-profile').addEventListener('click', () => {
     setProfile(profiles[profileSelect.value])
     $('profile-photo').value = ''
     setStatus('Unsaved changes discarded.')
+  })
+  $('add-project-link').addEventListener('click', () => {
+    addProjectLinkRow()
+    hasUnsavedChanges = true
+    setStatus('Unsaved changes. Save or discard before leaving this profile.')
+  })
+  $('project-links-list').addEventListener('click', (event) => {
+    const removeButton = event.target.closest('.project-link-remove')
+    if (!removeButton) return
+    removeButton.closest('.project-link-row').remove()
+    updateProjectLinkButtons()
+    hasUnsavedChanges = true
+    setStatus('Unsaved changes. Save or discard before leaving this profile.')
+  })
+  $('add-skill').addEventListener('click', () => {
+    addSkillRow()
+    hasUnsavedChanges = true
+    setStatus('Unsaved changes. Save or discard before leaving this profile.')
+  })
+  $('skills-list').addEventListener('click', (event) => {
+    const removeButton = event.target.closest('.skill-remove')
+    if (!removeButton) return
+    removeButton.closest('.skill-row').remove()
+    updateSkillButtons()
+    hasUnsavedChanges = true
+    setStatus('Unsaved changes. Save or discard before leaving this profile.')
   })
   $('add-profile').addEventListener('click', startNewProfile)
   $('cancel-new-profile').addEventListener('click', cancelNewProfile)

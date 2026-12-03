@@ -1,6 +1,10 @@
 const loader = document.getElementById('loader')
+let alreadyLoaded = false
+try {
+  alreadyLoaded = sessionStorage.getItem('tvl') === '1'
+} catch {}
 
-if (loader && sessionStorage.getItem('tvl')) { loader.remove() } else if (loader) {
+if (loader && (alreadyLoaded || matchMedia('(prefers-reduced-motion: reduce)').matches)) { loader.remove() } else if (loader) {
   const stop = (e) => { e.preventDefault(); e.stopImmediatePropagation() }
   const keys = (e) => { if ([' ', 'PageDown', 'PageUp', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(e.key)) stop(e) }
   const evs = ['wheel', 'touchmove']
@@ -103,7 +107,10 @@ if (loader && sessionStorage.getItem('tvl')) { loader.remove() } else if (loader
     }, 70)
     shake(320)
   }
-  const finish = () => { sessionStorage.setItem('tvl', '1')
+  const finish = () => {
+    try {
+      sessionStorage.setItem('tvl', '1')
+    } catch {}
     setTimeout(() => bolt(W * 0.38), 150)
     setTimeout(hit, 270)
     setTimeout(() => bolt(W * 0.64), 420)

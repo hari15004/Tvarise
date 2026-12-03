@@ -23,7 +23,9 @@ if (!d) {
     .map(([k, v]) => `<a href="service.html?s=${k}"><b>${v.title}</b><small>${v.tag}</small></a>`)
     .join('')
 
-  gsap.from('.sv-hero > *', { y: 30, opacity: 0, stagger: 0.1, duration: 0.8, ease: 'power2.out' })
-  gsap.from('.sv-card', { y: 40, opacity: 0, stagger: 0.15, duration: 0.8, delay: 0.4, ease: 'power2.out' })
-  gsap.from('#sv-others a', { y: 30, opacity: 0, stagger: 0.1, duration: 0.7, delay: 0.7 })
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    gsap.from('.sv-hero > *', { y: 30, opacity: 0, stagger: 0.1, duration: 0.8, ease: 'power2.out' })
+    gsap.from('.sv-card', { y: 40, opacity: 0, stagger: 0.15, duration: 0.8, delay: 0.4, ease: 'power2.out' })
+    gsap.from('#sv-others a', { y: 30, opacity: 0, stagger: 0.1, duration: 0.7, delay: 0.7 })
+  }
 }

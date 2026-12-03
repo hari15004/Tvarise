@@ -2,6 +2,9 @@ import gsap from 'gsap'
 
 const orb = document.getElementById('orb')
 const form = document.getElementById('cform')
+const formStatus = document.getElementById('form-status')
+const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER || ''
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 if (orb && form) {
   const cv = document.createElement('canvas')
@@ -19,7 +22,7 @@ if (orb && form) {
 
   let typing = false, energy = 0, timer
   let tx = 0, ty = 0, cx = 0, cy = 0
-  let busy = false, go = false
+  let busy = false
   const bolts = []
   const sparks = Array.from({ length: 16 }, (_, i) => ({
     a: Math.random() * 6.28, sp: 0.5 + Math.random() * 0.7, rad: 0.4 + Math.random() * 0.08,
@@ -64,16 +67,10 @@ if (orb && form) {
     timer = setTimeout(() => { typing = false; orb.style.setProperty('--rs', '6s') }, 900)
   })
 
-  // ---------- SEND: sphere ghoomta hai, muh kholta hai, poori website kheench leta hai ----------
-  function send() {
-    go = true
-    form.requestSubmit() // main.js ka purana WhatsApp code chalega
-    go = false
-  }
-
   function blackHole() {
     busy = true
     typing = true
+    form.querySelector('button[type="submit"]').disabled = true
     clearTimeout(timer)
     orb.style.setProperty('--rs', '0.35s') // rings tez
     for (let i = 0; i < (innerWidth <= 768 ? 3 : 6); i++) bolt(S * 0.5, true)
@@ -144,7 +141,6 @@ if (orb && form) {
       .to(disk, { rotation: 2160, duration: 3.4, ease: 'none' }, 0.9)
       .to(prog, { p: 1, duration: 2, ease: 'none', onUpdate: pull }, 1.5)      // sab kuch andar
       .to(bh, { scale: full, duration: 0.8, ease: 'expo.in' }, 3.2)            // poori screen
-      .call(send, null, 3.95)                                                   // ab WhatsApp
       .to(bh, { opacity: 0, duration: 0.6 }, 4.1)
 
     function finish() {
@@ -159,14 +155,26 @@ if (orb && form) {
       document.documentElement.style.overflow = ''
       typing = false; cx = 0; cy = 0
       busy = false
+      form.querySelector('button[type="submit"]').disabled = false
     }
   }
 
   form.addEventListener('submit', e => {
-    if (go) return // animation ke baad wala asli submit
     e.preventDefault()
-    e.stopImmediatePropagation() // main.js ka WhatsApp abhi roka
-    if (!busy) blackHole()
+    if (busy) return
+
+    if (!/^\d{8,15}$/.test(whatsappNumber)) {
+      formStatus.textContent = 'WhatsApp contact is not configured yet. Please try again later.'
+      return
+    }
+
+    const data = new FormData(form)
+    const text = `Hi Tvarise!\nName: ${data.get('name')}\nPhone: ${data.get('phone')}\nProject: ${data.get('msg')}`
+    const url = new URL(`https://wa.me/${whatsappNumber}`)
+    url.searchParams.set('text', text)
+    window.open(url.href, '_blank', 'noopener,noreferrer')
+    formStatus.textContent = 'Opening WhatsApp. If it does not open, allow pop-ups for this site.'
+    if (!reduceMotion) blackHole()
   })
 
   let vis = true
@@ -213,5 +221,5 @@ if (orb && form) {
     }
     ctx.globalCompositeOperation = 'source-over'
   }
-  requestAnimationFrame(draw)
+  if (!reduceMotion) requestAnimationFrame(draw)
 }
